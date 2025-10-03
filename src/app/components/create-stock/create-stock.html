@@ -1,44 +1,57 @@
-<h2>Create Stock Form</h2>
+<div id="create-stock-component">
+    <h2>Create Stock Form</h2>
 
-<div class="form-group">
-    <form [formGroup]="stockForm" (ngSubmit)="onSubmit()">
-        <div class="stock-name">
-            <input type="text" placeholder="Stock Name" name="stockName" formControlName="name" />
-        </div>
-        <div *ngIf="name.invalid && (name.dirty || name.touched)">
-            Name is required
-        </div>
+    <div class="form-group">
+        <form [formGroup]="stockForm" (ngSubmit)="onSubmit()">
+            <div class="stock-name">
+                <input type="text" placeholder="Stock Name" name="stockName" formControlName="name" />
+            </div>
+            <div *ngIf="name.invalid && (name.dirty || name.touched)">
+                Name is required
+            </div>
 
-        <div class="stock-code">
-            <input type="text" placeholder="Stock Code" formControlName="code" />
-        </div>
-        <div *ngIf="code.invalid && (code.dirty || code.touched)">
-            <div *ngIf="code.errors?.['required']">
-                Stock Code is required
+            <div class="stock-code">
+                <input type="text" placeholder="Stock Code" formControlName="code" />
             </div>
-            <div *ngIf="code.errors?.['minlength']">
-                Stock Code must be at least 2 characters long
+            <div *ngIf="code.invalid && (code.dirty || code.touched)">
+                <div *ngIf="code.errors?.['required']">
+                    Stock Code is required
+                </div>
+                <div *ngIf="code.errors?.['minlength']">
+                    Stock Code must be at least 2 characters long
+                </div>
             </div>
-        </div>
 
-        <div class="stock-price">
-            <input type="number" placeholder="Stock Price" formControlName="price" />
-        </div>
-        <div *ngIf="price.invalid && (price.dirty || price.touched)">
-            <div *ngIf="price.errors?.['required']">
-                Stock Price is required
+            <div class="stock-price">
+                <input type="number" placeholder="Stock Price" formControlName="price" />
             </div>
-            <div *ngIf="price.errors?.['min']">
-                Stock Price must be positive
+            <div *ngIf="price.invalid && (price.dirty || price.touched)">
+                <div *ngIf="price.errors?.['required']">
+                    Stock Price is required
+                </div>
+                <div *ngIf="price.errors?.['min']">
+                    Stock Price must be positive
+                </div>
             </div>
-        </div>
-        <button type="submit">Submit</button>
 
-        <button (click)="resetForm()">
-            Reset
-        </button>
-    </form>
+            <div class="stock-exchange">
+                <select formControlName="exchange">
+                    <option value="null" disabled selected>Select Exchange</option>
+                    <option *ngFor="let ex of exchanges" [value]="ex">{{ex}}</option>
+                </select>
+            </div>
+            <div *ngIf="exchange.invalid && (exchange.dirty || exchange.touched)">
+                Exchange is required
+            </div>
+
+            <button type="submit">Submit</button>
+
+            <button (click)="resetForm()">
+                Reset
+            </button>
+        </form>
+    </div>
+
+    <p>Form Control value: {{stockForm.value | json}}</p>
+    <p>Form Control status: {{stockForm.valid | json}}</p>
 </div>
-
-<p>Form Control value: {{stockForm.value | json}}</p>
-<p>Form Control status: {{stockForm.valid | json}}</p>
