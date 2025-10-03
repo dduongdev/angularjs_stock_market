@@ -1,1 +1,5 @@
-<p>stock-list works!</p>
+<h1>Stock List</h1>
+<app-stock-item 
+  *ngFor="let stock of stocks" 
+  [stock]="stock"></app-stock-item>
+<app-create-stock (createStockEvent)="onCreate($event)"></app-create-stock>
