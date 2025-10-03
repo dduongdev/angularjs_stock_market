@@ -15,6 +15,7 @@ export class CreateStock {
   @Output() createStockEvent = new EventEmitter<Stock>();
 
   public stockForm!: FormGroup;
+  exchanges = ['HOSE', 'HNX', 'UPCOM', 'NASDAQ', 'NYSE'];
 
   constructor(private fb: FormBuilder) {
     this.createForm();
@@ -24,7 +25,8 @@ export class CreateStock {
     this.stockForm = this.fb.group({
       name: [null, Validators.required],
       code: [null, [Validators.required, Validators.minLength(2)]],
-      price: [0, [Validators.required, Validators.min(0)]]
+      price: [null, [Validators.required, Validators.min(0)]],
+      exchange: [null, Validators.required]
     })
   }
 
@@ -34,7 +36,8 @@ export class CreateStock {
         this.name.value,
         this.code.value,
         this.price.value,
-        this.price.value
+        this.price.value,
+        this.exchange.value
       );
       this.createStockEvent.emit(stock);
       this.resetForm();
@@ -51,6 +54,10 @@ export class CreateStock {
 
   get price() {
     return this.stockForm.get('price') as FormControl;
+  }
+
+  get exchange() {
+    return this.stockForm.get('exchange') as FormControl;
   }
 
   resetForm() {
