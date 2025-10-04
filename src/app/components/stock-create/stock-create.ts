@@ -7,13 +7,13 @@ import { StockService } from '../../services/stock-service';
 let counter = 1;
 
 @Component({
-  selector: 'app-create-stock',
+  selector: 'app-stock-create',
   imports: [ReactiveFormsModule, JsonPipe, CommonModule],
-  templateUrl: './create-stock.html',
-  styleUrl: './create-stock.css'
+  templateUrl: './stock-create.html',
+  styleUrl: './stock-create.css'
 })
-export class CreateStock {
-  public stockForm!: FormGroup;
+export class StockCreate {
+  public stockCreateForm!: FormGroup;
   exchanges = ['HOSE', 'HNX', 'UPCOM', 'NASDAQ', 'NYSE'];
 
   constructor(private fb: FormBuilder, private stockService: StockService) {
@@ -21,7 +21,7 @@ export class CreateStock {
   }
 
   createForm() {
-    this.stockForm = this.fb.group({
+    this.stockCreateForm = this.fb.group({
       name: [null, Validators.required],
       code: [null, [Validators.required, Validators.minLength(2)]],
       price: [null, [Validators.required, Validators.min(0)]],
@@ -30,7 +30,7 @@ export class CreateStock {
   }
 
   onSubmit() {
-    if (this.stockForm.valid) {
+    if (this.stockCreateForm.valid) {
       const stock = new Stock(
         this.name.value,
         this.code.value,
@@ -50,22 +50,22 @@ export class CreateStock {
   }
 
   get name() {
-    return this.stockForm.get('name') as FormControl;
+    return this.stockCreateForm.get('name') as FormControl;
   }
 
   get code() {
-    return this.stockForm.get('code') as FormControl;
+    return this.stockCreateForm.get('code') as FormControl;
   }
 
   get price() {
-    return this.stockForm.get('price') as FormControl;
+    return this.stockCreateForm.get('price') as FormControl;
   }
 
   get exchange() {
-    return this.stockForm.get('exchange') as FormControl;
+    return this.stockCreateForm.get('exchange') as FormControl;
   }
 
   resetForm() {
-    this.stockForm.reset();
+    this.stockCreateForm.reset();
   }
 }

@@ -1,0 +1,28 @@
+.stock-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 16px;
+}
+
+.stock-table th,
+.stock-table td {
+  border: 1px solid #ccc;
+  padding: 8px 12px;
+  text-align: left;
+}
+
+.stock-table thead {
+  background-color: #f4f4f4;
+}
+
+.stock-table tr:nth-child(even) {
+  background-color: #fafafa;
+}
+
+.stock-table tr:hover {
+  background-color: #f1f1f1;
+}
+
+.stock-table_btn + .stock-table_btn {
+    margin-left: 4px;
+}

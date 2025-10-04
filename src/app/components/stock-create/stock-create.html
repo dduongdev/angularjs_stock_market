@@ -2,7 +2,7 @@
     <h2>Create Stock Form</h2>
 
     <div class="form-group">
-        <form [formGroup]="stockForm" (ngSubmit)="onSubmit()">
+        <form [formGroup]="stockCreateForm" (ngSubmit)="onSubmit()">
             <div class="stock-name">
                 <input type="text" placeholder="Stock Name" name="stockName" formControlName="name" />
             </div>
@@ -52,6 +52,6 @@
         </form>
     </div>
 
-    <p>Form Control value: {{stockForm.value | json}}</p>
-    <p>Form Control status: {{stockForm.valid | json}}</p>
+    <p>Form Control value: {{stockCreateForm.value | json}}</p>
+    <p>Form Control status: {{stockCreateForm.valid | json}}</p>
 </div>
