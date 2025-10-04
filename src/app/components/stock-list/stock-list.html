@@ -1,5 +1,6 @@
 <h1>Stock List</h1>
-<app-stock-item 
+<div class="row">
+  <app-stock-item class="col c-3"
   *ngFor="let stock of stocks" 
   [stock]="stock"></app-stock-item>
-<app-create-stock></app-create-stock>
+</div>

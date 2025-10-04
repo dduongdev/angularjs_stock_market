@@ -1,13 +1,11 @@
 import { Component, signal } from '@angular/core';
-import { RouterOutlet } from '@angular/router';
-import { Login } from './components/login/login';
-import { StockItem } from './components/stock-item/stock-item';
-import { CreateStock } from './components/create-stock/create-stock';
 import { StockList } from './components/stock-list/stock-list';
+import { StockTable } from './components/stock-table/stock-table';
+import { StockCreate } from './components/stock-create/stock-create';
 
 @Component({
   selector: 'app-root',
-  imports: [StockList],
+  imports: [StockTable, StockCreate],
   templateUrl: './app.html',
   styleUrl: './app.css'
 })

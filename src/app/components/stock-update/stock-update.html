@@ -1,0 +1,30 @@
+<div class="dialog-backdrop">
+  <div class="dialog-box">
+    <h2>Update Stock</h2>
+
+    <form [formGroup]="stockUpdateForm" (ngSubmit)="onSubmit()">
+      <label>
+        Name:
+        <input type="text" formControlName="name">
+      </label>
+      <br>
+
+      <label>
+        Price:
+        <input type="number" formControlName="price">
+      </label>
+      <br>
+
+      <label>
+        Exchange:
+        <select formControlName="exchange">
+          <option *ngFor="let ex of exchanges" [value]="ex">{{ ex }}</option>
+        </select>
+      </label>
+      <br><br>
+
+      <button type="submit" [disabled]="!stockUpdateForm.valid">Update</button>
+      <button type="button" (click)="onCancel()">Cancel</button>
+    </form>
+  </div>
+</div>
