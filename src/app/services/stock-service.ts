@@ -1,5 +1,6 @@
 import { Injectable } from '@angular/core';
 import { Stock } from '../models/stock';
+import { Observable, of } from 'rxjs';
 
 @Injectable({
   providedIn: 'root'
@@ -15,23 +16,24 @@ export class StockService {
     ]
   }
 
-  getStocks(): Stock[] {
-    return this.stocks;
+  getStocks(): Observable<Stock[]> {
+    return of(this.stocks);
   }
 
-  createStock(stock: Stock) {
+  createStock(stock: Stock): Observable<boolean> {
     let foundStock = this.stocks.find(each => each.code === stock.code);
     if (foundStock) {
-      return false;
+      return of(false);
     }
     this.stocks.push(stock);
-    return true;
+    return of(true);
   }
   
-  toogleFavorite(stock: Stock) {
+  toogleFavorite(stock: Stock): Observable<Stock | undefined> {
     let foundStock = this.stocks.find(each => each.code === stock.code);
     if (foundStock) {
       foundStock.favorite = !foundStock.favorite;
     }
+    return of(foundStock);
   }
 }

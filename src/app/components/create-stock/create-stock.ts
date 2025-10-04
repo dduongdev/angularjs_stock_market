@@ -38,7 +38,13 @@ export class CreateStock {
         this.price.value,
         this.exchange.value
       );
-      this.stockService.createStock(stock);
+      this.stockService.createStock(stock).subscribe(success => {
+        if (success) {
+          alert('Stock created successfully!');
+        } else {
+          alert('Stock code already exists!');
+        }
+      });
       this.resetForm();
     }
   }

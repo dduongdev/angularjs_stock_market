@@ -18,10 +18,6 @@ export class StockList implements OnInit {
   constructor(private stockService: StockService) {}
 
   ngOnInit(): void {
-    this.stocks = this.stockService.getStocks();
-  }
-
-  onCreate(stock: Stock) {
-    this.stocks.push(stock);
+    this.stockService.getStocks().subscribe(stocks => this.stocks = stocks);
   }
 }
