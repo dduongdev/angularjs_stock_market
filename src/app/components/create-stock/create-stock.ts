@@ -1,7 +1,8 @@
 import { CommonModule, JsonPipe } from '@angular/common';
-import { Component, EventEmitter, Output } from '@angular/core';
+import { Component } from '@angular/core';
 import { FormBuilder, FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Stock } from '../../models/stock';
+import { StockService } from '../../services/stock-service';
 
 let counter = 1;
 
@@ -12,12 +13,10 @@ let counter = 1;
   styleUrl: './create-stock.css'
 })
 export class CreateStock {
-  @Output() createStockEvent = new EventEmitter<Stock>();
-
   public stockForm!: FormGroup;
   exchanges = ['HOSE', 'HNX', 'UPCOM', 'NASDAQ', 'NYSE'];
 
-  constructor(private fb: FormBuilder) {
+  constructor(private fb: FormBuilder, private stockService: StockService) {
     this.createForm();
   }
 
@@ -39,7 +38,7 @@ export class CreateStock {
         this.price.value,
         this.exchange.value
       );
-      this.createStockEvent.emit(stock);
+      this.stockService.createStock(stock);
       this.resetForm();
     }
   }
