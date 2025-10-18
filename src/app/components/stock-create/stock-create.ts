@@ -31,13 +31,14 @@ export class StockCreate {
 
   onSubmit() {
     if (this.stockCreateForm.valid) {
-      const stock = new Stock(
-        this.name.value,
-        this.code.value,
-        this.price.value,
-        this.price.value,
-        this.exchange.value
-      );
+      const stock = {
+        name: this.name.value,
+        code: this.code.value,
+        price: this.price.value,
+        previousPrice: this.price.value,
+        exchange: this.exchange.value,
+        favorite: false
+      } as Stock;
       this.stockService.createStock(stock).subscribe(success => {
         if (success) {
           alert('Stock created successfully!');

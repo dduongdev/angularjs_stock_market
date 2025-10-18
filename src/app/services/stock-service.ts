@@ -44,15 +44,8 @@ export class StockService {
   }
 
   toggleFavorite(stock: Stock): Observable<Stock> {
-    return this.stockServiceHttp.toggleFavorite(stock.id).pipe(
-      map(() => {
-        const updatedStock = { ...stock, favorite: !stock.favorite };
-        const newStocks = this.stocks.map(s => s.id === stock.id ? updatedStock : s);
-        this.stocksSubject.next(newStocks);
-        return updatedStock;
-      }),
-      catchError(this.handleError)
-    );
+    stock.favorite = !stock.favorite;
+    return this.updateStock(stock);
   }
 
   updateStock(stock: Stock): Observable<Stock> {
@@ -67,12 +60,11 @@ export class StockService {
 
   deleteStock(id: number): Observable<boolean> {
     return this.stockServiceHttp.deleteStock(id).pipe(
-      tap(deleted => {
-        if (deleted) {
-          const newStocks = this.stocks.filter(s => s.id !== id);
-          this.stocksSubject.next(newStocks);
-        }
+      tap(() => { 
+        const newStocks = this.stocks.filter(s => s.id !== id);
+        this.stocksSubject.next(newStocks);
       }),
+      map(() => true), 
       catchError(this.handleError)
     );
   }

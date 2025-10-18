@@ -6,7 +6,7 @@ import { FormsModule } from '@angular/forms';
 import { StockUpdate } from '../stock-update/stock-update';
 import { StockDetails } from '../stock-details/stock-details';
 import { DomSanitizer, SafeHtml } from '@angular/platform-browser';
-import { forkJoin } from 'rxjs';
+import { forkJoin, take } from 'rxjs';
 
 @Component({
   selector: 'app-stock-table',
@@ -39,7 +39,7 @@ export class StockTable implements OnInit {
   }
 
   onDelete(stock: Stock) {
-    this.stockService.deleteStock(stock.code).subscribe(success => {
+    this.stockService.deleteStock(stock.id).subscribe(success => {
       if (success) {
         this.stocks = this.stocks.filter(each => each.code !== stock.code);
         alert('Delete stock successfully!');
@@ -51,8 +51,8 @@ export class StockTable implements OnInit {
 
   onSearch() {
     forkJoin([
-      this.stockService.findStocksByName(this.searchParam),
-      this.stockService.findStocksByCode(this.searchParam)
+      this.stockService.findStocksByNameFragment(this.searchParam).pipe(take(1)),
+      this.stockService.findStocksByCodeFragment(this.searchParam).pipe(take(1))
     ]).subscribe(([byName, byCode]) => {
       const findResults = [...byName, ...byCode];
 

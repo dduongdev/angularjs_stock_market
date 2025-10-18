@@ -7,25 +7,26 @@ import { Stock } from '../models/stock';
   providedIn: 'root'
 })
 export class StockServiceHttp {
+  private readonly API_URL = 'http://localhost:3000';
+  private httpOptions = {
+    headers: { 'Content-Type': 'application/json' }
+  }
+
   constructor(private http: HttpClient) { }
 
   getStocks(): Observable<Stock[]> {
-    return this.http.get<Stock[]>('api/stocks');
+    return this.http.get<Stock[]>(`${this.API_URL}/stocks`, this.httpOptions);
   }
 
   createStock(stock: Stock): Observable<Stock> {
-    return this.http.post<Stock>('api/stocks/create', stock);
-  }
-
-  toggleFavorite(stockId: number): Observable<boolean> {
-    return this.http.post<boolean>(`api/stocks/toggle-favorite/${stockId}`, {});
+    return this.http.post<Stock>(`${this.API_URL}/stocks`, stock, this.httpOptions);
   }
 
   updateStock(stock: Stock): Observable<Stock> {
-    return this.http.put<Stock>('api/stocks/update', stock);
+    return this.http.put<Stock>(`${this.API_URL}/stocks/${stock.id}`, stock, this.httpOptions);
   }
 
-  deleteStock(stockId: number): Observable<boolean> {
-    return this.http.delete<boolean>(`api/stocks/delete/${stockId}`);
+  deleteStock(stockId: number): Observable<{}> {
+    return this.http.delete<{}>(`${this.API_URL}/stocks/${stockId}`, this.httpOptions);
   }
 }
