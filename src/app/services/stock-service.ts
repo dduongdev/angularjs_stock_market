@@ -1,78 +1,102 @@
 import { Injectable } from '@angular/core';
 import { Stock } from '../models/stock';
-import { Observable, of } from 'rxjs';
+import { Observable, BehaviorSubject, of, throwError } from 'rxjs';
+import { tap, catchError, map } from 'rxjs/operators';
+import { StockServiceHttp } from './stock-service-http';
 
 @Injectable({
   providedIn: 'root'
 })
 export class StockService {
-  private stocks!: Stock[];
+  private stocksSubject = new BehaviorSubject<Stock[]>([]);
+  public stocks$ = this.stocksSubject.asObservable();
 
-  constructor() {
-    this.stocks = [
-      new Stock('Vinamilk', 'VNM', 80000, 78000, 'HOSE'),
-      new Stock('FPT Corporation', 'FPT', 125000, 122000, 'NASDAQ'),
-      new Stock('Vietcombank', 'VCB', 92000, 93000, 'NASDAQ'),
-      new Stock('Apple Inc.', 'AAPL', 145000, 140000, 'NASDAQ'),
-      new Stock('Microsoft Corp.', 'MSFT', 250000, 245000, 'NASDAQ'),
-      new Stock('Tesla Inc.', 'TSLA', 650000, 640000, 'NASDAQ'),
-    ]
+  constructor(private stockServiceHttp: StockServiceHttp) {
+    this.loadInitialData();
+  }
+
+  private loadInitialData() {
+    this.stockServiceHttp.getStocks().pipe(
+      catchError(err => {
+        console.error('Lỗi khi tải danh sách stock', err);
+        return of([]);
+      }),
+      tap(stocks => this.stocksSubject.next(stocks))
+    ).subscribe();
+  }
+
+  private get stocks(): Stock[] {
+    return this.stocksSubject.getValue();
   }
 
   getStocks(): Observable<Stock[]> {
-    return of(this.stocks);
+    return this.stocks$;
   }
 
-  createStock(stock: Stock): Observable<boolean> {
-    let foundStock = this.stocks.find(each => each.code === stock.code);
-    if (foundStock) {
-      return of(false);
-    }
-    this.stocks.push(stock);
-    return of(true);
+  createStock(stock: Stock): Observable<Stock> {
+    return this.stockServiceHttp.createStock(stock).pipe(
+      tap(newStock => {
+        const currentStocks = this.stocks;
+        this.stocksSubject.next([...currentStocks, newStock]);
+      }),
+      catchError(this.handleError)
+    );
   }
-  
-  toggleFavorite(stock: Stock): Observable<Stock | undefined> {
-    let foundStock = this.stocks.find(each => each.code === stock.code);
-    if (foundStock) {
-      foundStock.favorite = !foundStock.favorite;
-    }
-    return of(foundStock);
+
+  toggleFavorite(stock: Stock): Observable<Stock> {
+    return this.stockServiceHttp.toggleFavorite(stock.id).pipe(
+      map(() => {
+        const updatedStock = { ...stock, favorite: !stock.favorite };
+        const newStocks = this.stocks.map(s => s.id === stock.id ? updatedStock : s);
+        this.stocksSubject.next(newStocks);
+        return updatedStock;
+      }),
+      catchError(this.handleError)
+    );
+  }
+
+  updateStock(stock: Stock): Observable<Stock> {
+    return this.stockServiceHttp.updateStock(stock).pipe(
+      tap(updatedStock => {
+        const newStocks = this.stocks.map(s => s.id === updatedStock.id ? updatedStock : s);
+        this.stocksSubject.next(newStocks);
+      }),
+      catchError(this.handleError)
+    );
+  }
+
+  deleteStock(id: number): Observable<boolean> {
+    return this.stockServiceHttp.deleteStock(id).pipe(
+      tap(deleted => {
+        if (deleted) {
+          const newStocks = this.stocks.filter(s => s.id !== id);
+          this.stocksSubject.next(newStocks);
+        }
+      }),
+      catchError(this.handleError)
+    );
   }
 
   findStockByCode(code: string): Observable<Stock | undefined> {
-    let foundStock = this.stocks.find(each => each.code === code);
-    return of(foundStock);
+    return this.stocks$.pipe(
+      map(stocks => stocks.find(s => s.code === code))
+    );
   }
 
-  findStocksByName(name: string): Observable<Stock[]> {
-    let foundStocks = this.stocks.filter(each => each.name.toLowerCase().includes(name.toLowerCase()));
-    return of(foundStocks);
+  findStocksByNameFragment(name: string): Observable<Stock[]> {
+    return this.stocks$.pipe(
+      map(stocks => stocks.filter(s => s.name.toLowerCase().includes(name.toLowerCase())))
+    );
   }
 
-  findStocksByCode(code: string): Observable<Stock[]> {
-    let foundStocks = this.stocks.filter(each => each.code.toLowerCase().includes(code.toLowerCase()));
-    return of(foundStocks);
+  findStocksByCodeFragment(code: string): Observable<Stock[]> {
+    return this.stocks$.pipe(
+      map(stocks => stocks.filter(s => s.code.toLowerCase().includes(code.toLowerCase())))
+    );
   }
 
-  updateStock(stock: Stock): Observable<boolean> {
-    let foundStock = this.stocks.find(each => each.code === stock.code);
-    if (foundStock) {
-      foundStock.name = stock.name;
-      foundStock.price = stock.price;
-      foundStock.previousPrice = stock.previousPrice;
-      foundStock.exchange = stock.exchange;
-      return of(true);
-    }
-    return of(false);
-  }
-
-  deleteStock(code: string): Observable<boolean> {
-    let index = this.stocks.findIndex(each => each.code === code);
-    if (index !== -1) {
-      this.stocks.splice(index, 1);
-      return of(true);
-    }
-    return of(false);
+  private handleError(error: any): Observable<never> {
+    console.error('Đã xảy ra lỗi', error);
+    return throwError(() => new Error('Có lỗi xảy ra, vui lòng thử lại sau.'));
   }
 }
